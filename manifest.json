@@ -1,0 +1,27 @@
+{
+  "name": "カガクハンノウシキ｜化学反応式の練習",
+  "short_name": "カガクハンノウシキ",
+  "description": "係数を＋−で変えると、原子のモデル（色つきの玉）が増えたり減ったりし、左右の原子の数の表で「そろったか」がすぐわかります。中2の反応（水の合成・分解、酸化銅・酸化マグネシウム、硫化鉄、酸化銀・炭酸水素ナトリウムの分解、酸化銅の還元、中和など",
+  "id": "/kagaku-hannou/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#c2410c",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
