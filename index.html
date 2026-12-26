@@ -273,8 +273,12 @@ function vMake(){if(!MK)newMk();const {rx,names}=MK;const all=[...names[0],...na
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const sim=(a,b)=>{const A=new Set(a.match(/[A-Z][a-z]?/g)||[]);return (b.match(/[A-Z][a-z]?/g)||[]).filter(x=>A.has(x)).length};
 // 自由入力
-function vFree(){const v=S.free||'C3H8 + O2 -> CO2 + H2O';let out='';try{const [l,r]=v.replace(/→|=|＝/g,'->').split('->');if(!r)throw new Error('「→」か「->」で左右を分けてください');const side=s=>s.split('+').map(t=>t.trim()).filter(Boolean).map(t=>({c:1,f:t.replace(/^\d+/,'')}));const L=side(l),R=side(r);const co=solve(L,R);if(!co)out='<p style="color:#dc2626">係数が見つかりませんでした（係数が大きすぎる／物質が多すぎる）。化学式を見直してください。</p>';else{const rx={L,R};out=eqHTML(rx,co,false)+modelsHTML(rx,co)+'<div style="margin-top:8px">'+countTable(rx,co)+'</div>'}}catch(e){out=`<p style="color:#dc2626">${esc(e.message)}</p>`}
- $('#main').innerHTML=`<div class="card"><h2 style="margin-top:0">自由入力で係数を求める</h2><input class="inp w100" id="free" value="${esc(v)}" style="font-size:20px"><p class="small muted">例：Fe + O2 -> Fe2O3　／　Al + HCl -> AlCl3 + H2　（係数はつけずに入力。かっこもOK：Ca(OH)2）</p></div><div class="card" id="fo">${out}</div>`}
+const FREE0='C3H8 + O2 -> CO2 + H2O';
+function freeHTML(){const v=S.free||FREE0;let out='';try{const [l,r]=v.replace(/→|=|＝/g,'->').split('->');if(!r)throw new Error('「→」か「->」で左右を分けてください');const side=s=>s.split('+').map(t=>t.trim()).filter(Boolean).map(t=>({c:1,f:t.replace(/^\d+/,'')}));const L=side(l),R=side(r);const co=solve(L,R);if(!co)out='<p style="color:#dc2626">係数が見つかりませんでした（係数が大きすぎる／物質が多すぎる）。化学式を見直してください。</p>';else{const rx={L,R};out=eqHTML(rx,co,false)+modelsHTML(rx,co)+'<div style="margin-top:8px">'+countTable(rx,co)+'</div>'}}catch(e){out=`<p style="color:#dc2626">${esc(e.message)}</p>`}return out}
+// 結果の所だけ書きかえる（入力らんを作り直すと、かな漢字の変換がとぎれるため）
+function upFree(){const h=$('#fo');if(h)h.innerHTML=freeHTML()}
+function vFree(){const v=S.free||FREE0;
+ $('#main').innerHTML=`<div class="card"><h2 style="margin-top:0">自由入力で係数を求める</h2><input class="inp w100" id="free" value="${esc(v)}" placeholder="${esc(FREE0)}" style="font-size:20px"><p class="small muted">例：Fe + O2 -> Fe2O3　／　Al + HCl -> AlCl3 + H2　（係数はつけずに入力。かっこもOK：Ca(OH)2）</p></div><div class="card" id="fo">${freeHTML()}</div>`}
 function render(){$('#tabs').innerHTML=[['bal','係数あわせ'],['make','つくる'],['free','自由入力'],['print','プリント']].map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('');({bal:vBal,make:vMake,free:vFree,print:vPrint})[S.tab]()}
 function vPrint(){$('#main').innerHTML=`<div class="card"><h2 style="margin-top:0">プリント</h2><div class="row"><div class="seg">${['基本','発展','挑戦','すべて'].map(k=>`<button class="${(S.plv||'基本')===k?'on':''}" data-plv="${k}">${k}</button>`).join('')}</div><button class="btn main" data-act="print">印刷する</button></div><p class="small muted">（　）に係数を書く問題。2ページ目が解答。</p></div>`}
 const ACT={prev(){const L=LIST();S.idx=(L.indexOf(W.rx)-1+L.length)%L.length;load(L[S.idx]);save();render()},next(){const L=LIST();S.idx=(L.indexOf(W.rx)+1)%L.length;load(L[S.idx]);save();render()},
@@ -290,7 +294,7 @@ document.addEventListener('click',e=>{const t=e.target;let el;
  if(el=t.closest('[data-co]')){const tgt=S.tab==='make'?MK:W;const k=+el.dataset.co;tgt.co[k]=Math.max(1,Math.min(20,tgt.co[k]+ +el.dataset.d));tgt.res=null;render();return}
  if(el=t.closest('[data-pick]')){MK.pick[+el.dataset.pick]=el.dataset.f;render();return}
  if(el=t.closest('[data-act]'))ACT[el.dataset.act]?.()});
-let FT=null;document.addEventListener('input',e=>{if(e.target.id==='free'){S.free=e.target.value;save();clearTimeout(FT);FT=setTimeout(()=>{const p=e.target.selectionStart;render();const n=$('#free');n.focus();n.setSelectionRange(p,p)},400)}});
+let FT=null;document.addEventListener('input',e=>{if(e.target.id==='free'){S.free=e.target.value;save();clearTimeout(FT);FT=setTimeout(upFree,400)}});
 render();registerSW();
 
 /* バックアップ（このアプリのデータだけを書き出し・読みこみ） */
